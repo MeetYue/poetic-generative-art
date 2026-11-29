@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>黛青折扇·桂雨惊秋 · Folding Fan & Osmanthus Rain (3:4 自主原创)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 36%, #0f252c 0%, #040b0e 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    #stage-wrap {
+      position: relative;
+      height: min(92vh, calc(95vw * 4 / 3));
+      aspect-ratio: 3 / 4;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(235, 198, 120, 0.16);
+    }
+    canvas {
+      width: 100%; height: 100%; display: block;
+      cursor: pointer; touch-action: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="art" width="1080" height="1440"></canvas>
+  </div>
+
+  <script src="../../resources/primitives/core-primitives.js"></script>
+  <script>
+    (() => {
+      'use strict';
+      const W = 1080, H = 1440;
+      const DURATION = 15.0;
+      const canvas = document.getElementById('art');
+      const ctx = canvas.getContext('2d');
+
+      const {
+        SeededRNG, Noise2D, Easing, TextureGenerator,
+        GlowSpriteCache, CinnabarSeal, EllipticalRippleSystem,
+        KineticTypography, VerletRope, RadialFanRig,
+        AudioEngine, HybridAssetManager, mountStudioDock
+      } = window.PoeticArt;
+
+      const audio = new AudioEngine();
+      const assets = new HybridAssetManager(audio);
+      const noise = new Noise2D(7092);
+      let rng = new SeededRNG(3319);
+
+      // L0: Evolved Deep-Teal Gold-Flecked Xuan Paper (东方黛青洒金宣)
+      const bgTealPaper = TextureGenerator.createDeepTealGoldPaper(W, H, { seed: 6621 });
+
+      // Pre-rendered luminous sprites: 4-petal Golden Osmanthus (金桂), Amber blossom, Soft Moon Halo
+      const osmanthusGold = GlowSpriteCache.createBlossomSprite(88, 4, '#ffe27a', '#ff9e2c');
+      const osmanthusPale = GlowSpriteCache.createBlossomSprite(80, 4, '#fff4c2', '#ffd166');
+      const starSpark = GlowSpriteCache.createFourPointStar(96, '#ffffff', '#ffd670', '#fff7d6');
+      const moonHalo = GlowSpriteCache.createOrb(140, 'rgba(255, 240, 195, 0.65)', 'rgba(245, 195, 95, 0.22)', 'rgba(20, 60, 70, 0)');
+
+      // Evolved Articulated Chinese Folding Fan Rig
+      const fan = new RadialFanRig({
+        pivotX: 548,
+        pivotY: 590,
+        ribs: 17,
+        innerR: 112,
+        outerR: 356,
+        minSpread: 0.13,
+        maxSpread: Math.PI * 0.83,
+        tilt: -0.04
+      });
+
+      // 3-Strand Cinnabar Red Silk Tassel (朱砂流苏) anchored to the fan's pivot pin
+      const tasselStrands = [
+        new VerletRope(548, 608, 12, 16.5),
+        new VerletRope(548, 608, 12, 17.2),
+        new VerletRope(548, 608, 11, 16.0)
+      ];
+
+      // Dark-jade ink pond at bottom
+      const POND = { cx: 540, cy: 1205, rx: 410, ry: 82 };
+      const ripples = new EllipticalRippleSystem({ aspectY: 0.205 });
+
+      // Floating spring-physics poetry lines (displaced when golden blossoms drift across!)
+      const kineticPoem = new KineticTypography([
+        'Gui Zi Yue Zhong Luo, Tian Xiang Yun Wai Piao.',
+        'One folding breeze awakens ten thousand golden stars.'
+      ], {
+        x: 540,
+        y: 835,
+        font: '19px "Georgia", "Courier New", serif',
+        color: '242, 226, 192',
+        alpha: 0.78,
+        charSpacing: 13.4,
+        lineSpacing: 32
+      });
+
+      // Classical D-major pentatonic Guzheng notes (宫商角徵羽)
+      const GUZHENG_SCALE = [
+        293.66, 329.63, 369.99, 440.00, 493.88,
+        587.33, 659.25, 739.99, 659.25, 587.33,
+        493.88, 440.00, 369.99, 440.00, 587.33, 493.88
+      ];
+
+      // Ink-wash osmanthus twigs & blossom clusters anchored in normalized fan coordinates (u, v)
+      const fanBranches = [
+        // Main sweeping branch from right-inner toward center-left
+        { pts: [[0.86, 0.22], [0.72, 0.45], [0.54, 0.64], [0.34, 0.78]], width: 4.2 },
+        { pts: [[0.72, 0.45], [0.66, 0.72], [0.58, 0.88]], width: 2.6 },
+        { pts: [[0.54, 0.64], [0.44, 0.52], [0.31, 0.55]], width: 2.3 },
+        { pts: [[0.62, 0.56], [0.76, 0.76], [0.84, 0.86]], width: 2.1 }
+      ];
+
+      const fanBlossomNodes = [];
+      const fallingPetals = [];
+      const ambientFireflies = [];
+
+      function initStaticNodes() {
+        fanBlossomNodes.length = 0;
+        const r = new SeededRNG(9204);
+        for (const br of fanBranches) {
+          for (let k = 0; k < 14; k++) {
+            const segIdx = Math.min(br.pts.length - 2, Math.floor(r.next() * (br.pts.length - 1)));
+            const lt = r.range(0.1, 0.98);
+            const a = br.pts[segIdx], b = br.pts[segIdx + 1];
+            const u = Easing.lerp(a[0], b[0], lt) + r.range(-0.045, 0.045);
+            const v = Easing.lerp(a[1], b[1], lt) + r.range(-0.06, 0.06);
+            if (u > 0.16 && u < 0.92 && v > 0.2 && v < 0.92) {
+              fanBlossomNodes.push({
+                u, v,
+                size: r.range(18, 34),
+                bloomDelay: r.range(0.35, 1.35),
+                phase: r.range(0, Math.PI * 2),
+                pale: r.next() > 0.55
+              });
+            }
+          }
+        }
+
+        ambientFireflies.length = 0;
+        for (let i = 0; i < 24; i++) {
+          ambientFireflies.push({
+            x: r.range(80, W - 80),
+            y: r.range(100, H - 220),
+            r: r.range(10, 24),
+            spd: r.range(0.5, 1.4),
+            phase: r.range(0, Math.PI * 2)
+          });
+        }
+      }
+
+      let elapsed = 0;
+      let paused = false;
+      let unfurlPlayed = false;
+      let closePlayed = false;
+      let petalTimer = 0;
+      let noteTimer = 0;
+      let noteIdx = 0;
+      let userGust = 0;
+
+      function getFanOpen(t) {
+        if (t < 0.14) return 0.04;
+        if (t < 1.05) {
+          return Easing.lerp(0.04, 1.0, Easing.easeOutBack((t - 0.14) / 0.91));
+        }
+        if (t < 12.8) {
+          return 1.0 + Math.sin((t - 1.05) * 1.4) * 0.014;
+        }
+        if (t < 14.4) {
+          return Easing.lerp(1.0, 0.04, Easing.easeInOutCubic((t - 12.8) / 1.6));
+        }
+        return 0.04;
+      }
+
+      function resetScene() {
+        elapsed = 0;
+        unfurlPlayed = false;
+        closePlayed = false;
+        petalTimer = 0.55;
+        noteTimer = 0.6;
+        noteIdx = 0;
+        userGust = 0;
+        rng = new SeededRNG(3319);
+        fallingPetals.length = 0;
+        ripples.clear();
+        kineticPoem.reset();
+        initStaticNodes();
+
+        const pin = fan.getPivotPin(0);
+        tasselStrands.forEach((rope, idx) => {
+          rope.setAnchor(pin.x + (idx - 1) * 2.5, pin.y + 16);
+          for (let i = 1; i < rope.points.length; i++) {
+            rope.points[i].x = pin.x + (idx - 1) * 4;
+            rope.points[i].ox = rope.points[i].x;
+            rope.points[i].y = pin.y + 16 + i * rope.segLen;
+            rope.points[i].oy = rope.points[i].y;
+          }
+        });
+
+        if (!audio.customAudioBuffer && audio.ctx) {
+          audio.startAmbientBed('breeze', 0.024);
+        }
+      }
+
+      function spawnOsmanthusPetal(openProg, customX, customY) {
+        let sx, sy;
+        if (customX !== undefined) {
+          sx = customX;
+          sy = customY;
+        } else {
+          if (openProg < 0.55 || !fanBlossomNodes.length) return;
+          const node = rng.pick(fanBlossomNodes);
+          const sway = Math.sin(elapsed * 1.35) * 0.022;
+          const pt = fan.project(node.u, node.v, openProg, sway);
+          sx = pt.x + rng.range(-10, 10);
+          sy = pt.y + rng.range(-8, 12);
+        }
+
+        const ang = rng.range(0, Math.PI * 2);
+        const rad = Math.sqrt(rng.range(0.05, 0.92));
+        const hitY = POND.cy + Math.sin(ang) * POND.ry * rad;
+
+        fallingPetals.push({
+          x: sx,
+          y: sy,
+          vx: rng.range(-55, 35) - userGust * 45,
+          vy: rng.range(85, 165),
+          size: rng.range(18, 34),
+          pale: rng.next() > 0.52,
+          isStar: rng.next() > 0.82,
+          spin: rng.range(0, Math.PI * 2),
+          spinSpd: rng.range(1.8, 4.2),
+          flipPhase: rng.range(0, Math.PI * 2),
+          flipSpd: rng.range(2.6, 5.4),
+          hitY,
+          history: []
+        });
+      }
+
+      function drawPondBase() {
+        ctx.save();
+        // Soft golden reflection mist over dark jade ink pond
+        const pg = ctx.createRadialGradient(POND.cx, POND.cy, 20, POND.cx, POND.cy, POND.rx);
+        pg.addColorStop(0, 'rgba(24, 68, 78, 0.72)');
+        pg.addColorStop(0.62, 'rgba(11, 38, 46, 0.58)');
+        pg.addColorStop(1, 'rgba(5, 18, 23, 0)');
+        ctx.fillStyle = pg;
+        ctx.beginPath();
+        ctx.ellipse(POND.cx, POND.cy, POND.rx * 1.06, POND.ry * 1.18, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle crescent moonlit rim on pond
+        ctx.strokeStyle = 'rgba(236, 204, 134, 0.34)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(POND.cx, POND.cy, POND.rx * 0.92, POND.ry * 0.9, 0, Math.PI * 0.08, Math.PI * 0.92);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawFanPainting(c, openProg, sway) {
+        // 1. Subtle misty gold wash inside right side of fan
+        const pWash = fan.project(0.7, 0.58, openProg, sway);
+        const wg = c.createRadialGradient(pWash.x, pWash.y, 10, pWash.x, pWash.y, 180 * openProg);
+        wg.addColorStop(0, 'rgba(238, 190, 96, 0.24)');
+        wg.addColorStop(1, 'rgba(238, 190, 96, 0)');
+        c.fillStyle = wg;
+        c.fillRect(pWash.x - 200, pWash.y - 200, 400, 400);
+
+        // 2. Ink-wash osmanthus twigs projected onto folding fan coordinates!
+        c.strokeStyle = 'rgba(42, 38, 34, 0.82)';
+        c.lineCap = 'round';
+        for (const br of fanBranches) {
+          c.lineWidth = br.width * Math.max(0.45, openProg);
+          c.beginPath();
+          for (let i = 0; i < br.pts.length; i++) {
+            const p = fan.project(br.pts[i][0], br.pts[i][1], openProg, sway);
+            if (i === 0) c.moveTo(p.x, p.y);
+            else c.lineTo(p.x, p.y);
+          }
+          c.stroke();
+        }
+
+        // 3. Cinnabar Seal (朱砂闲章) on left sector of fan face
+        if (openProg > 0.45) {
+          const sealPt = fan.project(0.20, 0.62, openProg, sway);
+          c.save();
+          c.translate(sealPt.x, sealPt.y);
+          c.rotate(sealPt.angle + Math.PI * 0.5);
+          c.globalAlpha = Easing.clamp((openProg - 0.45) / 0.35);
+          CinnabarSeal.draw(c, 0, 0, 22, 36);
+          c.restore();
+        }
+
+        // 4. Golden osmanthus blossoms blooming on the fan's ink branches
+        for (const nb of fanBlossomNodes) {
+          if (elapsed < nb.bloomDelay) continue;
+          const bloom = Easing.easeOutBack(Easing.clamp((elapsed - nb.bloomDelay) / 0.55));
+          const pt = fan.project(nb.u, nb.v, openProg, sway);
+          const pulse = 0.86 + 0.16 * Math.sin(elapsed * 3.2 + nb.phase);
+          const sz = nb.size * bloom * pulse * Math.max(0.4, openProg);
+          const sp = nb.pale ? osmanthusPale : osmanthusGold;
+          c.drawImage(sp, pt.x - sz * 0.5, pt.y - sz * 0.5, sz, sz);
+        }
+      }
+
+      function drawTassel(sway) {
+        const pin = fan.getPivotPin(sway);
+        ctx.save();
+        // Upper silk cord + celadon jade bead
+        const topKnotX = tasselStrands[1].points[1].x;
+        const topKnotY = tasselStrands[1].points[1].y;
+        ctx.strokeStyle = '#c93b32';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(pin.x, pin.y + 4);
+        ctx.lineTo(topKnotX, topKnotY);
+        ctx.stroke();
+
+        // Jade & gold bead above tassel skirt
+        ctx.fillStyle = '#8ec5b9';
+        ctx.beginPath();
+        ctx.arc(topKnotX, topKnotY - 3, 6.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e5c172';
+        ctx.beginPath();
+        ctx.roundRect(topKnotX - 5.5, topKnotY + 2, 11, 7, 3);
+        ctx.fill();
+
+        // Flowing 3-strand cinnabar silk tassel threads
+        const colors = ['#d6453a', '#b83228', '#e05347'];
+        tasselStrands.forEach((rope, idx) => {
+          ctx.strokeStyle = colors[idx];
+          ctx.lineWidth = idx === 1 ? 2.8 : 2.1;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(topKnotX, topKnotY + 7);
+          for (let i = 1; i < rope.points.length; i++) {
+            ctx.lineTo(rope.points[i].x + (idx - 1) * (i * 0.42), rope.points[i].y);
+          }
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      function drawFallingPetals() {
+        // Golden motion trails
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (const p of fallingPetals) {
+          if (p.history.length < 2) continue;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          for (let i = p.history.length - 1; i >= 0; i--) {
+            ctx.lineTo(p.history[i].x, p.history[i].y);
+          }
+          ctx.strokeStyle = 'rgba(255, 214, 118, 0.22)';
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 3D tumbling golden osmanthus blossoms
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const p of fallingPetals) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.spin);
+          const flipX = 0.42 + 0.58 * Math.abs(Math.cos(elapsed * p.flipSpd + p.flipPhase));
+          const flipY = 0.65 + 0.35 * Math.abs(Math.sin(elapsed * p.flipSpd * 0.8 + p.flipPhase));
+          ctx.scale(flipX, flipY);
+          const sp = assets.particleSprite || (p.isStar ? starSpark : (p.pale ? osmanthusPale : osmanthusGold));
+          ctx.drawImage(sp, -p.size * 0.5, -p.size * 0.5, p.size, p.size);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function updateSimulation(dt) {
+        const prevOpen = getFanOpen(elapsed);
+        elapsed += dt;
+        if (elapsed >= DURATION) {
+          resetScene();
+          return;
+        }
+
+        userGust *= Math.pow(0.18, dt);
+        const openProg = getFanOpen(elapsed);
+        const sway = Math.sin(elapsed * 1.35) * 0.022;
+
+        // Act 1 Hook Audio: Crisp bamboo folding fan snap-open at t = 0.14s
+        if (!unfurlPlayed && elapsed >= 0.14) {
+          unfurlPlayed = true;
+          audio.playFanUnfurl();
+          if (!audio.customAudioBuffer) audio.startAmbientBed('breeze', 0.024);
+          tasselStrands.forEach((rope, idx) => {
+            rope.applyImpulse(548, 620, 260, -28 + idx * 8, -12);
+          });
+        }
+
+        // Act 3 soft fold sound
+        if (!closePlayed && elapsed >= 12.85) {
+          closePlayed = true;
+          audio.playUmbrellaClose();
+        }
+
+        // Update tassel Verlet physics
+        const pin = fan.getPivotPin(sway);
+        const windForceX = (noise.fbm(elapsed * 0.45, 3.1, 2) - 0.52) * 210 - userGust * 140;
+        const dOpen = (openProg - prevOpen) / Math.max(0.001, dt);
+        tasselStrands.forEach((rope, idx) => {
+          rope.setAnchor(pin.x + (idx - 1) * 2.2, pin.y + 15);
+          if (Math.abs(dOpen) > 0.3) {
+            rope.applyImpulse(pin.x, pin.y, 200, -dOpen * 14 + idx * 3, 0);
+          }
+          rope.update(dt, windForceX * (0.9 + idx * 0.12), 960, 0.984);
+        });
+
+        // Guzheng pentatonic melody during Act 2
+        if (elapsed > 0.85 && elapsed < 13.6 && !audio.customAudioBuffer) {
+          noteTimer -= dt;
+          if (noteTimer <= 0) {
+            noteTimer = 0.48 + (noteIdx % 3 === 0 ? 0.22 : 0);
+            const freq = GUZHENG_SCALE[noteIdx % GUZHENG_SCALE.length];
+            audio.playNote(freq, { style: 'guzheng', vol: 0.095, duration: 1.75 });
+            noteIdx++;
+          }
+        }
+
+        // Spawn golden osmanthus rain during Act 2
+        if (elapsed > 0.8 && elapsed < 12.6) {
+          petalTimer -= dt;
+          if (petalTimer <= 0) {
+            petalTimer = rng.range(0.055, 0.125);
+            spawnOsmanthusPetal(openProg);
+          }
+        }
+
+        // Update falling petals, scatter kinetic poetry glyphs, and spawn golden pond ripples
+        for (let i = fallingPetals.length - 1; i >= 0; i--) {
+          const p = fallingPetals[i];
+          p.history.push({ x: p.x, y: p.y });
+          if (p.history.length > 6) p.history.shift();
+
+          const turbX = (noise.fbm(p.x * 0.004, p.y * 0.004 + elapsed * 0.35, 2) - 0.54) * 150;
+          const turbY = (noise.fbm(p.x * 0.004 + 40, p.y * 0.004, 2) - 0.35) * 85;
+          p.vx = Easing.lerp(p.vx, turbX - 24 - userGust * 90, dt * 2.1);
+          p.vy = Easing.lerp(p.vy, 138 + turbY, dt * 1.8);
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.spin += p.spinSpd * dt;
+
+          // Physically nudge floating poem characters as blossoms pass!
+          if (p.y > 790 && p.y < 905) {
+            kineticPoem.repel(p.x, p.y, 40, 26 * dt * 60);
+          }
+
+          if (p.y >= p.hitY || p.x < -60 || p.x > W + 60) {
+            if (p.x > POND.cx - POND.rx && p.x < POND.cx + POND.rx && p.y >= p.hitY) {
+              ripples.spawnRipple(p.x, p.hitY, {
+                rings: 2,
+                startR: 3,
+                maxR: rng.range(48, 96),
+                speed: rng.range(46, 70),
+                ringDelay: 0.2,
+                alpha: 0.72,
+                lineWidth: 1.5,
+                color: p.pale ? '255, 242, 198' : '246, 204, 114',
+                aspectY: 0.205
+              });
+              ripples.spawnSplash(p.x, p.hitY, {
+                count: 4,
+                minSpeed: 75,
+                maxSpeed: 175,
+                gravity: 540,
+                maxLife: 0.36,
+                lengthScale: 0.09,
+                lineWidth: 1.25,
+                color: '255, 232, 162'
+              });
+              if (Math.random() < 0.2 && !audio.customAudioBuffer) {
+                audio.playWaterDrop(rng.range(1.05, 1.48), 0.065);
+              }
+            }
+            fallingPetals.splice(i, 1);
+          }
+        }
+
+        kineticPoem.update(dt);
+        ripples.update(dt);
+      }
+
+      function render() {
+        const openProg = getFanOpen(elapsed);
+        const sway = Math.sin(elapsed * 1.35) * 0.022;
+
+        // L0: Deep-Teal Gold-Flecked Xuan Paper + optional user BG
+        ctx.drawImage(bgTealPaper, 0, 0);
+        assets.drawBackgroundOverlay(ctx, W, H);
+
+        // Warm golden aura behind unfolding fan
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.34 * openProg;
+        ctx.drawImage(moonHalo, 548 - 340, 340 - 240, 680, 560);
+        // Subtle breathing fireflies
+        for (const f of ambientFireflies) {
+          const a = 0.15 + 0.25 * Math.sin(elapsed * f.spd + f.phase);
+          ctx.globalAlpha = Math.max(0, a);
+          ctx.drawImage(osmanthusPale, f.x - f.r * 0.5, f.y + Math.sin(elapsed * 0.8 + f.phase) * 10 - f.r * 0.5, f.r, f.r);
+        }
+        ctx.restore();
+
+        // L1: Dark jade ink pond & golden elliptical ripples
+        drawPondBase();
+        ripples.draw(ctx);
+
+        // L2: Kinetic spring-physics poetry lines + cinnabar tassel behind/below fan
+        kineticPoem.draw(ctx, elapsed);
+
+        // L3: Articulated Chinese Folding Fan with ink-wash branches & seal (or custom user FG)
+        if (!assets.replaceProceduralSubject) {
+          drawTassel(sway);
+          fan.drawStructure(ctx, openProg, sway, drawFanPainting);
+        }
+        assets.drawForegroundOverlay(ctx, W, H, 540, 420);
+
+        // L4: Foreground luminous tumbling golden osmanthus blossoms + bottom signature seal
+        drawFallingPetals();
+        CinnabarSeal.draw(ctx, 540, 1348, 24, 38, { color: 'rgba(186, 54, 44, 0.82)' });
+      }
+
+      // Interactive pointer: fan up golden osmanthus wind, sway silk tassel & ripple floating poem!
+      let lastPtr = null;
+      function toCanvasCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * W,
+          y: ((e.clientY - rect.top) / rect.height) * H
+        };
+      }
+
+      canvas.addEventListener('pointermove', (e) => {
+        const p = toCanvasCoords(e);
+        if (lastPtr) {
+          const dx = p.x - lastPtr.x;
+          const dy = p.y - lastPtr.y;
+          tasselStrands.forEach((rope) => rope.applyImpulse(p.x, p.y, 120, dx * 0.55, dy * 0.4));
+          kineticPoem.repel(p.x, p.y, 64, Math.hypot(dx, dy) * 2.2);
+          if (Math.hypot(dx, dy) > 14 && p.y < 660) {
+            userGust = Math.min(2.2, userGust + 0.35);
+            if (Math.random() < 0.45) spawnOsmanthusPetal(getFanOpen(elapsed), p.x, p.y);
+          }
+        }
+        lastPtr = p;
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        audio.ensure();
+        if (!audio.ambientSource && !audio.customAudioBuffer) {
+          audio.startAmbientBed('breeze', 0.024);
+        }
+        const p = toCanvasCoords(e);
+        lastPtr = p;
+        userGust = 1.6;
+        for (let i = 0; i < 6; i++) {
+          spawnOsmanthusPetal(1.0, p.x + rng.range(-40, 40), p.y + rng.range(-20, 20));
+        }
+        audio.playNote(GUZHENG_SCALE[Math.floor(Math.random() * GUZHENG_SCALE.length)], { style: 'guzheng', vol: 0.12 });
+      });
+
+      resetScene();
+
+      mountStudioDock({
+        title: '黛青折扇·桂雨惊秋 (3:4 自主原创)',
+        slug: '02_original_fan_osmanthus',
+        durationSec: DURATION,
+        canvas,
+        audio,
+        assets,
+        onReset: resetScene,
+        onTogglePause: (p) => { paused = p; },
+        getMeta: () => ({
+          mode: 'autonomous-original',
+          palette: 'teal-osmanthus-fan',
+          evolvedPrimitives: [
+            'TextureGenerator.createDeepTealGoldPaper',
+            'RadialFanRig'
+          ],
+          primitivesUsed: [
+            'TextureGenerator.createDeepTealGoldPaper',
+            'RadialFanRig',
+            'VerletRope',
+            'KineticTypography',
+            'EllipticalRippleSystem',
+            'GlowSpriteCache.createBlossomSprite',
+            'CinnabarSeal'
+          ],
+          activeCounts: {
+            fanBlossoms: fanBlossomNodes.length,
+            fallingPetals: fallingPetals.length,
+            ripples: ripples.ripples.length
+          }
+        })
+      });
+
+      let lastNow = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.04, Math.max(0.001, (now - lastNow) / 1000));
+        lastNow = now;
+        if (!paused) updateSimulation(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
