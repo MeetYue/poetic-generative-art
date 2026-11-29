@@ -11,11 +11,11 @@
       font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
       padding: 28px 24px 48px;
     }
-    .header { max-width: 1180px; margin: 0 auto 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+    .header { max-width: 720px; margin: 0 auto 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
     .header h1 { font-size: 22px; font-weight: 650; letter-spacing: 0.02em; }
     .header p { font-size: 13px; color: #94a3b8; margin-top: 6px; }
     .badge { font-size: 12px; padding: 6px 12px; border-radius: 999px; background: rgba(59,130,246,0.16); border: 1px solid rgba(96,165,250,0.35); color: #93c5fd; }
-    .grid { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; }
+    .grid { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: 1fr; gap: 24px; }
     .card {
       background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255,255,255,0.1);
       border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
@@ -26,7 +26,7 @@
     .tag.orig { background: rgba(234,179,8,0.16); color: #fde047; border: 1px solid rgba(250,204,21,0.3); }
     .frame-box { width: 100%; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); background: #040812; }
     iframe { width: 100%; height: 100%; border: 0; display: block; }
-    .actions { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #94a3b8; }
+    .actions { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #94a3b8; gap: 8px; flex-wrap: wrap; }
     .btn {
       text-decoration: none; color: #fff; background: #2563eb; padding: 7px 14px;
       border-radius: 8px; font-size: 12px; font-weight: 600; transition: background 0.15s;
@@ -45,20 +45,7 @@
   <div class="grid">
     <div class="card">
       <div class="card-top">
-        <h2>01 · 《星雨蓝伞》Starry Rain Umbrella</h2>
-        <span class="tag">经典爆款复刻 · 16.5s</span>
-      </div>
-      <div class="frame-box">
-        <iframe src="./01_replica_umbrella_starlight/index.html" loading="lazy"></iframe>
-      </div>
-      <div class="actions">
-        <span>丹宁帆布 · 开合伞骨骼 · Verlet 星坠 · 椭圆水洼飞溅</span>
-        <a class="btn" href="./01_replica_umbrella_starlight/index.html" target="_blank">全屏打开 / 导出 MP4 ↗</a>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-top">
-        <h2>02 · 《黛青折扇·桂雨惊秋》Osmanthus Folding Fan</h2>
+        <h2>《黛青折扇·桂雨惊秋》Osmanthus Folding Fan</h2>
         <span class="tag orig">自主原创 + 进化沉淀 · 15.0s</span>
       </div>
       <div class="frame-box">
