@@ -6,8 +6,8 @@ All canvases strictly use **`1080 × 1440` (3:4 portrait)**. Keep `35%–55%` br
 
 | Palette ID | Mood / Archetype | Substrate | Primary Vessel | Luminous / Particle Accents | Typography / Seal |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `indigo-starlight` | Melancholic Starry Rain (`@Livo` Umbrella / Vase) | Indigo Linen (`#09224d` → `#051533`) | Cerulean `#1d74d8` / Rib `#6bb4ff` | Warm Star `#ffe89e`, Ice `#dff2ff` | Muted Ice `rgba(195,222,252,0.72)` |
-| `klein-blossom` | High-Impact Poetic Wind (`@爱核桃的松鼠`) | Klein Blue Canvas (`#0033ff` → `#0326c7`) | Ink Silhouette `#060913` | Pure White `#ffffff` Petals & Arcs | Crisp Mono White `#f5f8ff` |
+| `indigo-starlight` | Melancholic Starry Rain (Indigo Canopy / Vase) | Indigo Linen (`#09224d` → `#051533`) | Cerulean `#1d74d8` / Rib `#6bb4ff` | Warm Star `#ffe89e`, Ice `#dff2ff` | Muted Ice `rgba(195,222,252,0.72)` |
+| `klein-blossom` | High-Impact Poetic Wind (Ultramarine Petals) | Klein Blue Canvas (`#0033ff` → `#0326c7`) | Ink Silhouette `#060913` | Pure White `#ffffff` Petals & Arcs | Crisp Mono White `#f5f8ff` |
 | `xuan-four-seasons` | Classical Chinese Ink & Wash (`四条屏`) | Warm Xuan Paper (`#f6f3ea` → `#e4ded0`) | Ink Branch `#2b2623` | Spring `#f29cb1`, Summer `#4b8b55`, Autumn `#d96b38`, Winter `#8ec0e4` | Charcoal Ink `#4a443c` + Cinnabar Seal `#b8352b` |
 | `midnight-blinds` | Nocturnal Window Vine (`百叶窗星月`) | Abyssal Navy (`#040b1e`) | Cobalt Slats `#0d47a1` | Golden Crescent `#ffea9f` (`lighter`) | Subtle Cobalt `#5478b8` |
 | `prism-needle` | Two-Stage Dramatic Reveal (`穿针乞巧`) | Deep Indigo → Magenta-Violet Aura (`#c93b76` / `#5f6ad9`) | Silver Needle `#e8eef7` | Spectrum Threads (`#ff6b8b`, `#ffd166`, `#4ecdc4`, `#6eb5ff`) | Hand-script White `#f7f4fb` |
