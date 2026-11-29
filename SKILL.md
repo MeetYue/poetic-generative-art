@@ -1,13 +1,15 @@
 ---
 name: poetic-generative-art
 description: >-
-  Create, replicate, interactive-preview, and export 3:4 (1080x1440) poetic generative art
-  and creative coding animations (inspired by @Livo and Chinese poetic new-media illustration),
-  combining procedural paper/linen textures, physics simulations, hybrid user illustrations,
-  3-act foley/music timelines, and 1-click HD MP4 export, while continuously self-evolving
-  new primitives, palettes, and user preferences from live projects. Activate whenever the user
-  wants to create generative art videos, interactive poetic web sketches, Xiaohongshu 3:4
-  healing/art animations, replicate reference art videos, or evolve creative coding assets.
+  Create, interactive-preview, and export 3:4 (1080x1440) poetic generative art
+  and creative coding animations (inspired by poetic new-media illustration and
+  Eastern ink aesthetics), combining procedural paper/linen textures, physics
+  simulations, hybrid user illustrations, 3-act foley/music timelines, and
+  1-click HD MP4 export, while continuously self-evolving new primitives,
+  palettes, and user preferences from live projects. Activate whenever the user
+  wants to create generative art videos, interactive poetic web sketches,
+  vertical 3:4 healing/art animations, analyze visual style references, or
+  evolve creative coding assets.
 ---
 
 # Poetic Generative Art Studio Skill (Self-Evolving)

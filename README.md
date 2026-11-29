@@ -28,14 +28,13 @@
 
 ---
 
-## Included Interactive Examples / 内置交互示例
+## Included Interactive Example / 内置交互示例
 
 Open [`examples/index.html`](./examples/index.html) via any local static server (or directly in a modern Chromium/Edge/Chrome browser) to preview and export MP4:
 
 | # | Artwork / 作品 | Theme & Primitives / 视觉与物理亮点 |
 | :-: | :--- | :--- |
-| 01 | **[《星雨蓝伞》Starry Rain Umbrella](./examples/01_replica_umbrella_starlight/index.html)** | Deep indigo woven linen, 9-rib articulated umbrella open/close rig, Verlet hanging star cords, 2.5D elliptical puddle ripples & splashes, ripple-refracted poetry |
-| 02 | **[《黛青折扇·桂雨惊秋》Osmanthus Folding Fan](./examples/02_original_fan_osmanthus/index.html)** | Deep-teal gold-flecked Xuan paper (`洒金黛青宣`), 17-rib folding fan (`RadialFanRig`), 3-strand Verlet cinnabar silk tassel, falling golden osmanthus blossoms scattering spring-physics poetry (`KineticTypography`) |
+| 01 | **[《黛青折扇·桂雨惊秋》Osmanthus Folding Fan](./examples/02_original_fan_osmanthus/index.html)** | Deep-teal gold-flecked Xuan paper (`洒金黛青宣`), 17-rib articulated Chinese folding fan (`RadialFanRig`), 3-strand Verlet cinnabar silk tassel, falling golden osmanthus blossoms scattering spring-physics poetry (`KineticTypography`), and synthesized Guzheng pentatonic audio |
 
 ---
 
@@ -103,8 +102,7 @@ poetic-generative-art/
 │   └── evolve_skill.ps1                    # Syncs new primitives back to global skill & bumps version
 └── examples/
     ├── index.html                          # 3:4 Gallery workbench
-    ├── 01_replica_umbrella_starlight/      # Interactive demo 01
-    └── 02_original_fan_osmanthus/          # Interactive demo 02
+    └── 02_original_fan_osmanthus/          # Original interactive demo: Osmanthus Folding Fan
 ```
 
 ---
