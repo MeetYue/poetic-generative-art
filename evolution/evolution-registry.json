@@ -1,0 +1,55 @@
+{
+  "skillName": "poetic-generative-art",
+  "version": "1.1.0",
+  "standard": {
+    "aspectRatio": "3:4",
+    "width": 1080,
+    "height": 1440,
+    "fps": 60,
+    "exportFormat": "MP4 (H.264 + AAC)"
+  },
+  "primitives": [
+    "SeededRNG",
+    "Noise2D",
+    "Easing",
+    "TextureGenerator.createIndigoLinen",
+    "TextureGenerator.createRicePaper",
+    "TextureGenerator.createKleinBlueCanvas",
+    "TextureGenerator.createDeepTealGoldPaper",
+    "GlowSpriteCache.createOrb",
+    "GlowSpriteCache.createFourPointStar",
+    "GlowSpriteCache.createBlossomSprite",
+    "CinnabarSeal",
+    "EllipticalRippleSystem",
+    "WaterWaveTypography",
+    "KineticTypography",
+    "VerletRope",
+    "RadialFanRig",
+    "AudioEngine",
+    "HybridAssetManager",
+    "HDVideoExporter"
+  ],
+  "recipes": [
+    "indigo-starlight",
+    "klein-blossom",
+    "xuan-four-seasons",
+    "midnight-blinds",
+    "prism-needle",
+    "celadon-lotus",
+    "teal-osmanthus-fan"
+  ],
+  "history": [
+    {
+      "version": "1.0.0",
+      "timestamp": "2026-11-28T18:55:00+08:00",
+      "source": "Initial aesthetic distillation (7 reference videos & 11 poetic new-media artwork studies)",
+      "summary": "Distilled 5-layer tactile rendering pipeline, 3-act 15s foley+flow+loop timeline, hybrid user-image overlay architecture, and core physics/audio/MP4-export primitives."
+    },
+    {
+      "version": "1.1.0",
+      "timestamp": "2026-11-28T19:45:00+08:00",
+      "source": "Autonomous Original Creation: 02_original_fan_osmanthus (黛青折扇·桂雨惊秋)",
+      "summary": "Evolved TextureGenerator.createDeepTealGoldPaper (Oriental gold-flecked dark teal Xuan paper), RadialFanRig (17-rib pleated Chinese folding fan with UV surface painting projection), CinnabarSeal, and teal-osmanthus-fan recipe."
+    }
+  ]
+}
