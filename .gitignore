@@ -1,0 +1,17 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Exported media & local scratch outputs
+*.mp4
+*.webm
+*.mov
+*.gif
+poetic-art-studio/
+dist/
+tmp/
