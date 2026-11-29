@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Poetic Generative Artwork · 3:4 (1080×1440)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #070b14; display: flex; align-items: center; justify-content: center;
+    }
+    #stage-wrap {
+      position: relative; height: min(94vh, calc(96vw * 4 / 3));
+      aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+    }
+    canvas { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="art" width="1080" height="1440"></canvas>
+  </div>
+  <script src="../lib/core-primitives.js"></script>
+  <script>
+    const canvas = document.getElementById('art');
+    const ctx = canvas.getContext('2d');
+    const audio = new PoeticArt.AudioEngine();
+    const assets = new PoeticArt.HybridAssetManager(audio);
+    const bg = PoeticArt.TextureGenerator.createIndigoLinen(1080, 1440);
+    let t = 0, paused = false;
+
+    function reset() { t = 0; }
+    PoeticArt.mountStudioDock({
+      title: 'Poetic Starter', slug: 'poetic-starter', durationSec: 15,
+      canvas, audio, assets, onReset: reset, onTogglePause: (p) => { paused = p; }
+    });
+
+    let last = performance.now();
+    function frame(now) {
+      const dt = Math.min(0.04, (now - last) / 1000);
+      last = now;
+      if (!paused) t = (t + dt) % 15;
+      ctx.drawImage(bg, 0, 0);
+      assets.drawBackgroundOverlay(ctx, 1080, 1440);
+      assets.drawForegroundOverlay(ctx, 1080, 1440);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
