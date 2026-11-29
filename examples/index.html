@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Poetic Generative Art Studio · 3:4 诗意生成艺术工作台</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; background: #070c16; color: #e8eef7;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      padding: 28px 24px 48px;
+    }
+    .header { max-width: 1180px; margin: 0 auto 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+    .header h1 { font-size: 22px; font-weight: 650; letter-spacing: 0.02em; }
+    .header p { font-size: 13px; color: #94a3b8; margin-top: 6px; }
+    .badge { font-size: 12px; padding: 6px 12px; border-radius: 999px; background: rgba(59,130,246,0.16); border: 1px solid rgba(96,165,250,0.35); color: #93c5fd; }
+    .grid { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; }
+    .card {
+      background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card-top h2 { font-size: 16px; font-weight: 600; }
+    .tag { font-size: 11px; padding: 3px 9px; border-radius: 6px; background: rgba(255,255,255,0.08); color: #cbd5e1; }
+    .tag.orig { background: rgba(234,179,8,0.16); color: #fde047; border: 1px solid rgba(250,204,21,0.3); }
+    .frame-box { width: 100%; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); background: #040812; }
+    iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .actions { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #94a3b8; }
+    .btn {
+      text-decoration: none; color: #fff; background: #2563eb; padding: 7px 14px;
+      border-radius: 8px; font-size: 12px; font-weight: 600; transition: background 0.15s;
+    }
+    .btn:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>Poetic Generative Art Studio · 诗意生成艺术工作台</h1>
+      <p>全局自进化 Skill (`poetic-generative-art` v1.1.0) · 统一 3:4 (`1080×1440` @ 60fps) · 纯代码生成 + 自定义图混合 + 一键高清 MP4 导出</p>
+    </div>
+    <span class="badge">Skill Self-Evolution Active · v1.1.0</span>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-top">
+        <h2>01 · 《星雨蓝伞》Starry Rain Umbrella</h2>
+        <span class="tag">经典爆款复刻 · 16.5s</span>
+      </div>
+      <div class="frame-box">
+        <iframe src="./01_replica_umbrella_starlight/index.html" loading="lazy"></iframe>
+      </div>
+      <div class="actions">
+        <span>丹宁帆布 · 开合伞骨骼 · Verlet 星坠 · 椭圆水洼飞溅</span>
+        <a class="btn" href="./01_replica_umbrella_starlight/index.html" target="_blank">全屏打开 / 导出 MP4 ↗</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-top">
+        <h2>02 · 《黛青折扇·桂雨惊秋》Osmanthus Folding Fan</h2>
+        <span class="tag orig">自主原创 + 进化沉淀 · 15.0s</span>
+      </div>
+      <div class="frame-box">
+        <iframe src="./02_original_fan_osmanthus/index.html" loading="lazy"></iframe>
+      </div>
+      <div class="actions">
+        <span>黛青洒金宣 · 17骨折扇开合 · 朱砂流苏 · 动态拂乱诗词</span>
+        <a class="btn" href="./02_original_fan_osmanthus/index.html" target="_blank">全屏打开 / 导出 MP4 ↗</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
